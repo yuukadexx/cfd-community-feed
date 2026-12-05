@@ -1,89 +1,67 @@
-# CFD — Community Feed For Developer
+# CFD — Community Feed for Developers
 
-CFD adalah prototipe website komunitas developer satu halaman (single-page app). Pengguna dapat menemukan developer, berbagi post dan diskusi teknis, mengelola proyek kolaborasi, melihat layanan, serta mengikuti event komunitas.
+Connect. Share. Build Together.
 
-> **Status:** prototipe frontend. Login, pendaftaran, OTP, approval, RSVP, pesan, dan penyimpanan data hanya simulasi di browser. Belum ada backend, database, pengiriman email, pembayaran, atau autentikasi/otorisasi produksi.
+Platform komunitas developer untuk 10–30 anggota: showcase proyek, direktori developer, feed, diskusi, kolaborasi, layanan, acara, dan area admin. Dibuat dengan HTML, CSS, dan JavaScript ES Modules tanpa framework dan tanpa build step.
 
-## Fitur
+## Menjalankan
 
-### Website publik
+ES Modules tidak jalan lewat `file://`, jadi gunakan server statis:
 
-- Halaman Home dan About.
-- Direktori developer dengan pencarian, filter keahlian, availability, dan portfolio.
-- Profil developer dengan pengaturan visibilitas informasi.
-- Showcase proyek dan studi kolaborasi.
-- Studio pengembangan, tim, dan marketplace layanan developer.
-- Formulir inquiry proyek individu atau tim.
-- Kalender event, detail acara, dan RSVP demonstrasi.
-
-### Workspace komunitas
-
-- Dashboard dengan ringkasan proyek, diskusi, dan notifikasi.
-- Community Feed: post teks, kode, tautan, gambar, tag, dan mention; like, komentar, repost, bookmark, kategori, serta tab feed.
-- Diskusi teknis dan Q&A dengan balasan, kategori, filter, dan best answer.
-- Proyek kolaborasi: anggota tim, progress, status, catatan, visibilitas, dan pengajuan showcase.
-- Direktori anggota, pesan langsung, event, dan notifikasi.
-- Halaman personal untuk mengedit profil, layanan, portfolio, availability, dan privasi.
-
-## Role demonstrasi
-
-| Role | Akses pada prototipe |
-| --- | --- |
-| Guest | Halaman publik, membaca post publik, mengirim inquiry proyek, dan RSVP event demonstrasi. |
-| Pending Member | Dashboard dan konten publik; fitur komunitas tertentu dibatasi sampai status disetujui. |
-| Approved Member | Fitur workspace komunitas dan pengelolaan halaman/profil personal. |
-| Project Lead | Akses Approved Member ditambah kontrol manajemen proyek dan persetujuan showcase di antarmuka. |
-
-Tidak ada role admin/moderator sungguhan. Tombol approval akun pending adalah simulasi dan dapat digunakan oleh akun itu sendiri. Jangan gunakan role atau data lokal ini untuk membatasi akses informasi sungguhan.
-
-## Menjalankan website
-
-Persyaratan: Python 3. Tidak ada dependensi Node.js yang perlu dipasang.
-
-### Build CSS dan JavaScript terpisah
-
-Jalankan dari folder utama proyek:
-
-```powershell
-python tools/build.py
+```bash
+cd cfd
+python3 -m http.server 8080      # atau: npx serve .
 ```
 
-Build membaca `index.html`, lalu menghasilkan `dist/index.html` beserta file CSS dan JavaScript di `dist/css/` dan `dist/js/`. File `dist/index.html` adalah satu halaman website; file CSS/JS merupakan aset yang dimuat oleh halaman tersebut.
+Buka http://localhost:8080. Untuk hosting, unggah seluruh folder ini ke hosting statis mana pun (routing memakai hash, tidak perlu konfigurasi server).
 
-### Buka di browser
+## Tiga role
 
-Bisa buka `dist/index.html` langsung. Untuk menjalankan server lokal di Windows PowerShell:
+| Role | Cara mendapat akun | Bisa apa | Akun demo |
+|---|---|---|---|
+| Admin | Dibuat Admin lain | Semua fitur member, buat akun, moderasi, tugaskan permintaan | Arman Hardiansyah |
+| Member | **Hanya dibuat Admin** (Admin → Anggota → Tambah akun) | Komunitas, diskusi, proyek, layanan, menanggapi permintaan | Rizki Mustofa |
+| Client | Daftar sendiri (`#/register`) | Cari developer, ajukan website, pantau status, kirim pesan. Tidak bisa masuk komunitas | Dewi Anggraini |
 
-```powershell
-python -m http.server 8003 --directory dist
-```
+Alur ajuan: Client mengajukan → developer (atau Admin untuk permintaan tim) menerima notifikasi → status Terkirim → Ditinjau → Dikerjakan → Selesai/Ditolak, dengan percakapan di halaman yang sama.
 
-Lalu buka <http://127.0.0.1:8003/>.
-
-Untuk memakai Python Launcher Windows, `python` bisa diganti dengan `py`.
-
-## Akun dan data demo
-
-- Tombol **Instant Demonstration Accounts** pada halaman Login langsung membuka akun Approved Member, Project Lead, atau Pending Member.
-- Pendaftaran menerima kode undangan demonstrasi `CFD-2026`.
-- OTP demonstrasi selalu `482910`; tidak ada email sungguhan yang dikirim.
-- Data aplikasi disimpan pada `localStorage` browser. Gunakan aksi reset demo di antarmuka untuk mengembalikan data awal.
-
-## Struktur proyek
+## Struktur
 
 ```text
-.gitignore                  Ignore cache Python
-index.html                 Sumber utama aplikasi satu halaman
-tools/build.py             Build HTML menjadi output dengan CSS/JS terpisah
-tools/patch_devspace.py    CSS tambahan untuk layout dan penyelarasan komponen
-dist/index.html            Website hasil build
-dist/css/                  CSS hasil pemisahan dan layout patch
-dist/js/                   JavaScript hasil pemisahan
+index.html
+assets/        favicon dan font (Inter, JetBrains Mono, disertai lisensi)
+css/           variables, reset, typography, layout, components, pages, responsive
+js/
+  app.js       daftar rute, aturan akses, bingkai halaman
+  router.js    hash routing
+  state.js     store, validasi data, aturan visibilitas
+  storage.js   localStorage (namespace cfd.*) dengan fallback memori
+  i18n.js      t(), tx(), format Intl
+  i18n/dictionary.js   kamus terpusat [id, en, ja]
+  theme.js     dark / light / system
+  data/seed.js data fiktif tiga bahasa
+  components/  dom, ui, domain, shell, cover, icons
+  pages/       satu modul per area
 ```
 
-## Catatan pengembangan
+## Menambah teks
 
-- Aplikasi memakai hash routing dan JavaScript biasa; script berbagi global scope, bukan ES modules.
-- Urutan CSS/JavaScript hasil build ditentukan oleh nomor awalan file.
-- Sumber yang diedit adalah `index.html` di root. Jalankan build lagi setelah mengubahnya agar `dist/` ikut diperbarui.
-- Sebelum penggunaan nyata, pindahkan autentikasi, validasi role, pemeriksaan hak akses per proyek, dan penyimpanan data ke backend yang tepercaya.
+Tambahkan satu baris `'kunci': ['Indonesia', 'English', '日本語']` di `js/i18n/dictionary.js`, lalu panggil `t('kunci')`. Nilai di dalam data contoh memakai `{ id, en, ja }` dan dibaca dengan `tx()`.
+
+## Penyimpanan
+
+Kunci yang dipakai: `cfd.data`, `cfd.session`, `cfd.prefs`, `cfd.lang`, `cfd.theme`, `cfd.accent`. Tidak ada password, token, atau OTP. Reset lewat **Pengaturan → Reset data demo**.
+
+## Batasan (frontend saja)
+
+- **Login dan peran admin hanya simulasi**, bukan keamanan. Siapa pun bisa membaca dan mengubah data di browsernya.
+- **Draf dan profil privat hanya disembunyikan di tampilan.** Datanya tetap ada di JavaScript yang diunduh pengunjung.
+- Data tidak dibagikan antar pengguna atau perangkat. Ajuan client hanya terlihat oleh developer jika login di browser yang sama.
+- Pratinjau dalam bingkai terbatas (sandbox) tidak menyimpan data setelah dimuat ulang dan bisa memblokir tautan eksternal serta `mailto:`.
+- Formulir kontak tidak mengirim apa pun ke server; hanya menyiapkan `mailto:`. Alamat email pengirim tidak disimpan.
+- Seluruh anggota, proyek, dan tautan `example.com` bersifat fiktif.
+- Konten yang ditulis pengguna tidak diterjemahkan otomatis.
+- Notifikasi "Sebutan" hanya berisi data contoh; `@nama` belum diurai.
+- Kotak pencarian di topbar workspace mencari proyek publik.
+
+Untuk dipakai komunitas sungguhan, diperlukan backend: autentikasi, otorisasi di server, database, penyimpanan berkas, dan pengiriman email.
